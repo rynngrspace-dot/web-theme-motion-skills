@@ -1,0 +1,23 @@
+name: Validate Skills
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify SKILL.md frontmatter
+        shell: bash
+        run: |
+          set -euo pipefail
+          count=0
+          for f in skills/*/SKILL.md; do
+            grep -q '^name:' "$f"
+            grep -q '^description:' "$f"
+            count=$((count + 1))
+          done
+          test "$count" -eq 14
+          echo "Verified $count skills."
